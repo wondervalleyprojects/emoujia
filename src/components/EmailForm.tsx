@@ -45,7 +45,7 @@ export default function EmailForm({ onSend }: Props) {
   if (status === 'sent') {
     return (
       <div className="stack-tight">
-        <p role="status">Sent. Check your inbox. The reading is gone from here.</p>
+        <p role="status">Sent. Check your inbox.</p>
         {notSaved && (
           <div className="stack-tight" role="alert">
             {/* PROPOSED, 21 Nov 2026: a checked box whose save failed. The box must do what it says, or say it could not. */}
