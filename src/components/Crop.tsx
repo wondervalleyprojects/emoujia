@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Bracket from './Bracket';
 import { cropToJpeg, startingRect, type Rect } from '../lib/image';
 
 // Crop the screenshot to the keyboard before it is sent. Only the pixels inside
@@ -64,8 +65,8 @@ export default function Crop({ img, src, onRead, onCancel, headingRef }: Props) 
 
   const s = { left: pct(rect.x), top: pct(rect.y), width: pct(rect.w), height: pct(rect.h) };
   return (
-    <section className="row" aria-labelledby="emoujia-crop">
-      <h2 className="label" id="emoujia-crop" ref={headingRef} tabIndex={-1}>Crop to the keyboard</h2>
+    <section className="stage" aria-labelledby="emoujia-crop">
+      <h2 className="say" id="emoujia-crop" ref={headingRef} tabIndex={-1}>Crop to the keyboard</h2>
       <div className="stack">
         {/* PROPOSED */}
         <p className="small measure">Move the box to just your emoji. Only what is inside the box is sent.</p>
@@ -82,7 +83,7 @@ export default function Crop({ img, src, onRead, onCancel, headingRef }: Props) 
         </div>
         <p className="sr-only" aria-live="polite">{said}</p>
         <div className="actions">
-          <button type="button" className="btn" onClick={() => onRead(cropToJpeg(img, rect))}>Read this part <span className="arrow" aria-hidden="true">→</span></button>
+          <Bracket onClick={() => onRead(cropToJpeg(img, rect))}>Read this part</Bracket>
           <button type="button" className="textlink" onClick={() => onRead(cropToJpeg(img))}>Send the whole screenshot</button>
           <button type="button" className="textlink" onClick={onCancel}>Choose another</button>
         </div>

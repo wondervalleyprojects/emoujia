@@ -1,45 +1,61 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { readTyped } from '../lib/emoji';
+import { ORACLE } from '../lib/oracleLines';
+import Bracket from './Bracket';
 
-// The fallback: one plain field. The person types the three emoji they use
-// most from their own keyboard. The studio never offers a set to choose from.
-// Copy is PROPOSED (20 Nov 2026).
+// The fallback: three empty card slots, filled from the person's own keyboard. The studio
+// never offers a set to choose from. Typing in one moves on to the next; three pasted at
+// once fill all three.
 
-interface Props { onRead: (emojis: string[]) => void; notice: string | null }
+interface Props { onRead: (emojis: string[]) => void; onBack: () => void; notice: string | null; headingRef: React.RefObject<HTMLHeadingElement | null> }
 
-export default function ThreeForm({ onRead, notice }: Props) {
-  const [text, setText] = useState('');
-  const [tried, setTried] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  useEffect(() => { field.current?.focus(); }, []);
+export default function ThreeForm({ onRead, onBack, notice, headingRef }: Props) {
+  const [slots, setSlots] = useState(['', '', '']);
+  const [other, setOther] = useState(false);
+  const fields = useRef<(HTMLInputElement | null)[]>([]);
+  const go = useRef<HTMLButtonElement>(null);
+  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [headingRef]);
 
-  const typed = readTyped(text);
-  const n = typed.emojis.length;
-  const repeats = new Set(typed.emojis).size !== n;
-  const problem = typed.other ? 'Only emoji, please.' : n > 3 ? 'Three is enough. Take one out.' : repeats ? 'Three different ones, please.' : null;
+  const n = slots.filter(Boolean).length;
+  const repeats = new Set(slots.filter(Boolean)).size !== n;
+  const problem = other ? 'Only emoji, please.' : repeats ? 'Three different ones, please.' : null;
   const ready = n === 3 && !problem;
-  const status = problem || (n === 3 ? 'Three. Ready.' : `${n} of 3`);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTried(true);
-    if (ready) onRead(typed.emojis);
+  const type = (i: number, text: string) => {
+    const t = readTyped(text);
+    setOther(t.other);
+    let got = t.emojis;
+    if (got.length > 1 && got.includes(slots[i])) { got = [...got]; got.splice(got.indexOf(slots[i]), 1); } // typed over what was there
+    const next = [...slots];
+    if (!got.length) { if (!t.other) next[i] = ''; setSlots(next); return; }
+    got.slice(0, 3 - i).forEach((e, k) => { next[i + k] = e; });
+    setSlots(next);
+    const empty = next.findIndex((s) => !s);
+    if (empty >= 0) fields.current[empty]?.focus(); else go.current?.focus();
   };
 
   return (
-    <form className="stack" onSubmit={submit} noValidate>
-      <label htmlFor="emoujia-three" className="small">Your three emoji</label>
+    <form className="three-form" noValidate onSubmit={(e) => { e.preventDefault(); if (ready) onRead(slots); }}>
+      <h2 className="oracle" ref={headingRef} tabIndex={-1}>{ORACLE.three}</h2>
+      <div className="slots" role="group" aria-label="Your three emoji" aria-describedby="emoujia-three-hint">
+        {['First', 'Second', 'Third'].map((name, i) => (
+          <input key={name} ref={(el) => { fields.current[i] = el; }} className={`slot emoji${slots[i] ? ' filled' : ''}`} type="text" value={slots[i]}
+            aria-label={`${name} emoji, from your own keyboard`} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+            onChange={(e) => type(i, e.target.value)} />
+        ))}
+      </div>
+      <p className="small" aria-live="polite">{problem || (n === 3 ? 'Three. Ready.' : `${n} of 3`)}</p>
+      <Bracket ref={go} type="submit" aria-disabled={!ready || undefined}>Read my three</Bracket>
+      {notice && <p className="small" role="alert">{notice}</p>}
       <p id="emoujia-three-hint" className="small muted measure">
         The three you use most, in that order, from your own emoji keyboard. On a computer: the Windows key and period,
         or Control, Command and Space on a&nbsp;Mac.
       </p>
-      <input id="emoujia-three" ref={field} className="field three" type="text" inputMode="text" autoComplete="off" autoCorrect="off"
-        autoCapitalize="off" spellCheck={false} enterKeyHint="go" maxLength={64} value={text}
-        aria-describedby="emoujia-three-hint emoujia-three-count" aria-invalid={tried && !ready ? true : undefined}
-        onChange={(e) => setText(e.target.value)} />
-      <p id="emoujia-three-count" className="small" aria-live="polite">{status}</p>
-      <button type="submit" className="btn" aria-disabled={!ready}>Read my three <span className="arrow" aria-hidden="true">→</span></button>
-      {notice && <p className="small" role="alert">{notice}</p>}
+      <p className="small muted measure">
+        Only the three emoji are sent. They are read by Anthropic's Claude, on the same terms as
+        a&nbsp;screenshot.
+      </p>
+      <button type="button" className="textlink" onClick={onBack}>Back</button>
     </form>
   );
 }

@@ -39,14 +39,14 @@ Netlify functions share a 4KB limit for all their variables together, which is w
 
 Shapiro is licensed to Wonder Valley Projects LLC (MyFonts webfont license, 2018, up to 10,000 pageviews a month across the studio's sites). This repo is public, so the font files must never be committed; `public/fonts/shapiro/` is in `.gitignore`. Serving them from the live site is what the license allows. Publishing them in a public repo is not.
 
-At build time `scripts/fetch-fonts.mjs` copies three files from the studio's private repo [wondervalleyprojects/wvp-brand-fonts](https://github.com/wondervalleyprojects/wvp-brand-fonts): `webFonts/Shapiro75Heavy`, `webFonts/Shapiro75HeavyWide` and `webFonts/Shapiro45WelterText` (each `font.woff2`). Until the token is set, Barlow stands in and the site works.
+At build time `scripts/fetch-fonts.mjs` copies four files from the studio's private repo [wondervalleyprojects/wvp-brand-fonts](https://github.com/wondervalleyprojects/wvp-brand-fonts): `webFonts/Shapiro75Heavy`, `webFonts/Shapiro75HeavyWide`, `webFonts/Shapiro45WelterText` and `webFonts/Shapiro36InclinedText`, the Oracle's voice (each `font.woff2`). Until the token is set, Barlow stands in, the Oracle speaks upright in the text face, and the site works.
 
 One-time setup (about five minutes). The same token can serve the main site and Watershed later:
 
 1. On GitHub: your avatar, Settings, Developer settings, Personal access tokens, **Fine-grained tokens**, Generate new token.
 2. Resource owner: wondervalleyprojects. Repository access: **Only select repositories**, `wvp-brand-fonts`. Permissions: **Contents, Read-only**. Nothing else. Set an expiry and a calendar reminder to renew it.
 3. In Netlify, project `emoujia`, Site configuration, Environment variables: add `FONTS_TOKEN` with the token, scope **Builds**, marked secret. (`FONTS_REPO` is optional; it defaults to the brand fonts repo.)
-4. Trigger a deploy. The build log says `[fonts] Fetched 3 of 3 Shapiro files from wondervalleyprojects/wvp-brand-fonts.`
+4. Trigger a deploy. The build log says `[fonts] Fetched 4 of 4 Shapiro files from wondervalleyprojects/wvp-brand-fonts.`
 
 ## Subscriber export
 
@@ -123,15 +123,24 @@ Not included: clearing the subscriber CSV export emails (`Emoujia subscribers, <
 
 ## Launch day
 
-In this order, on the day the new wondervalleyprojects.com reaches production:
+**Merging to `main` publishes to emoujia.com**, with this design. Do everything under "Before the merge" first: the new version makes no reading without its key and secret.
 
-1. Before production: move Emoujia to its own Anthropic workspace with its own monthly spend limit, make a new key there, swap it into Netlify, and delete the old key. Confirm the resting message appears when that workspace's limit is reached. (Steps under "Capping what Claude can cost".)
-2. Check `READING_SECRET` is set in Netlify (scope Functions).
-3. Correct `FIREBASE_DATABASE_ID` in Netlify (all contexts) to `ai-studio-ba8645f8-a857-4aaf-afb0-8024a7560e64`, the whole id. It reads one character short today.
+**Before the merge** (any day; Netlify, project `emoujia`)
+
+1. Move Emoujia to its own Anthropic workspace with its own monthly spend limit, make a new key there, set it as `ANTHROPIC_API_KEY`, and delete the old key. Confirm the resting message appears when that workspace's limit is reached. (Steps under "Capping what Claude can cost".)
+2. Check `READING_SECRET` is set (scope Functions, production context).
+3. Correct `FIREBASE_DATABASE_ID` (all contexts) to `ai-studio-ba8645f8-a857-4aaf-afb0-8024a7560e64`, the whole id. On 21 Nov 2026 it read one character short.
 4. Set `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (scope Functions, marked secret; steps under "Subscriber export").
-5. Redeploy, then check one checked box on a reading: the page shows only "Sent", and the address is in Firestore under `subscribers` in that database.
-6. Install the Sent Mail clearing script in the sending Gmail account, dry run first, then the hourly trigger ("Clearing reading emails from Sent Mail", below). Before production: the notices promise each emailed copy is deleted within a day.
-7. Turn on the emoujia.com redirect (next section).
+5. Set `FONTS_TOKEN` (scope Builds). Without it emoujia.com shows Barlow and the Oracle is not in italics.
+6. Install the Sent Mail clearing script in the sending Gmail account, dry run first, then the hourly trigger ("Clearing reading emails from Sent Mail"). The notices promise each emailed copy is deleted within a day.
+
+**On the day, in this order**
+
+7. Merge the Emoujia pull request into `main`. The build log says `Fetched 4 of 4 Shapiro files` and `emoujia.com redirect off`.
+8. On emoujia.com, on a phone: a screenshot reading, a three-emoji reading, the share button, and one emailed reading with the box checked. The page says only "Sent", and the address is in Firestore under `subscribers`.
+9. In the studio site: point `EMOUJIA_ORIGIN` and the four `to =` lines in `netlify.toml` at this project's own netlify.app address, not a deploy preview and not emoujia.com. Then the studio site goes to production.
+10. A reading on wondervalleyprojects.com/lab/emoujia/, on a phone.
+11. Turn on the emoujia.com redirect (next section): 302 first, 301 after a week.
 
 ## The emoujia.com redirect
 
@@ -160,7 +169,7 @@ What it does: every request to emoujia.com or www.emoujia.com goes to `https://w
 
 Or, for an emergency, Deploys, pick the last deploy before the change, **Publish deploy**.
 
-**Also on that day, decided separately:** the share card still says EMOUJIA.COM [YOUR CALL]. The footer links on emoujia.com stop being seen.
+The share card says EMOUJIA.COM (decided 22 Dec 2026), so keep the domain and its redirect for as long as cards are out in the world. The footer links on emoujia.com stop being seen once the redirect is on.
 
 ## Per-visitor caps
 

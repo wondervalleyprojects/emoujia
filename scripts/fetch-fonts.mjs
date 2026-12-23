@@ -13,6 +13,7 @@ const FILES = {
   'Shapiro75Heavy.woff2': 'webFonts/Shapiro75Heavy/font.woff2',
   'Shapiro75HeavyWide.woff2': 'webFonts/Shapiro75HeavyWide/font.woff2',
   'Shapiro45WelterText.woff2': 'webFonts/Shapiro45WelterText/font.woff2',
+  'Shapiro36InclinedText.woff2': 'webFonts/Shapiro36InclinedText/font.woff2', // the Oracle's voice
 };
 const { FONTS_TOKEN, FONTS_REPO = 'wondervalleyprojects/wvp-brand-fonts' } = process.env;
 const out = new URL('../public/fonts/shapiro/', import.meta.url);

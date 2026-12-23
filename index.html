@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Emoujia · A Wonder Valley Projects Lab</title>
-    <meta name="description" content="What do your emojis say about you? Emoujia reads your Frequently Used emoji. Read by a machine. The studio keeps no readings. A Wonder Valley Projects Lab.">
+    <meta name="description" content="What do your emojis say about you? Emoujia reads your Frequently Used emoji. Read by a machine. A Wonder Valley Projects Lab.">
     <link rel="icon" href="/wvp-bug.svg" type="image/svg+xml">
     <link rel="preload" href="/fonts/DMMono-500.woff2" as="font" type="font/woff2" crossorigin>
     <meta name="theme-color" content="#0A0E2A">
@@ -12,7 +12,7 @@
   </head>
   <body>
     <!-- emoujia.com is a host page for the embed, like the studio site: it
-         supplies the header, the heading, the light and the footer. -->
+         supplies the header, the heading and the footer. -->
     <div class="page">
       <header class="site-header">
         <a class="name" href="https://wondervalleyprojects.com">
@@ -25,18 +25,16 @@
         <div class="masthead">
           <p class="label">Wonder Valley Projects Lab</p>
           <p class="label">Emoujia</p>
-          <p class="label">Read by a machine<br>The studio keeps no&nbsp;readings</p>
+          <p class="label">Read by a machine</p>
         </div>
-        <h1 class="hero-title">What do your emojis say about&nbsp;you?</h1>
-        <p class="lede">
-          Emoujia reads the Frequently Used section of your emoji keyboard the way a palmist reads a hand.
-          Atmospheric, psychologically acute, slightly&nbsp;unnerving.
-        </p>
+        <div data-emoujia data-api="/api" data-css="/embed/emoujia.css">
+          <!-- The embed draws this heading in its door; it leaves when a reading starts. -->
+          <h1 slot="headline">What do your emojis say about&nbsp;you?</h1>
+        </div>
         <noscript>
           <p class="lede">Read by a machine. Your screenshot is read by Anthropic's Claude, which does not train its models on it. The studio does not store the screenshot. If you ask for the reading by email, a copy of that email, with your address, stays in the studio's Gmail for up to a day, then is deleted.</p>
           <p class="lede">Reading a screenshot needs JavaScript. Turn it on to get your reading.</p>
         </noscript>
-        <div data-emoujia data-api="/api" data-css="/embed/emoujia.css"></div>
       </main>
       <footer class="site-footer">
         <a class="sign" href="https://wondervalleyprojects.com">
@@ -47,11 +45,6 @@
           <a href="https://wondervalleyprojects.com">About</a>
           <a href="mailto:emoujia@wondervalleyprojects.com?subject=Remove%20me&amp;body=Please%20remove%20this%20email%20address%20from%20Emoujia.">Remove me</a>
           <a href="#privacy">Privacy</a>
-          <span class="light" role="group" aria-label="Light">
-            <button type="button" data-light-choice="auto" hidden>Auto</button>
-            <button type="button" data-light-choice="day" hidden>Day</button>
-            <button type="button" data-light-choice="night" hidden>Night</button>
-          </span>
         </div>
       </footer>
     </div>

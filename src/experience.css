@@ -7,7 +7,7 @@
    Names are the site's (public-wonder tokens 2027.5 as the studio site ships
    them). The standalone page defines the same names in src/standalone.css. */
 
-:host { display: block; }
+:host { display: block; scroll-margin-top: 96px; }
 /* A host rule aimed at the mount element itself beats :host, and its font or
    color would be inherited inside. So the reset lives one level in, on the
    experience's own root: `all: initial` stops every inherited property here.
@@ -16,6 +16,18 @@
   all: initial;
   display: block;
   container-type: inline-size;
+  /* Cards come and go from the edges of the mount, never over the host's page. The room at
+     each side is for card edges and focus rings; hosts leave at least 16px. */
+  overflow: clip; margin: 0 -16px; padding: 0 16px;
+  /* Always Lab night, whatever light the host page is in (Japhy, 22 Dec 2026). */
+  --pw-role-ground: #0A0E2A; --pw-role-text: #FFFFFF; --pw-role-muted: #B4BAD6; --pw-role-accent: #FA3A6B;
+  --pw-role-accent-text: #FA3A6B; --pw-role-rule: #2C2C44; --pw-role-focus: #FFFFFF;
+  --card: #133284; --edge: #3D5BB8;
+  --ease: var(--pw-motion-ease, cubic-bezier(.16, 1, .3, 1));
+  --oracle: var(--pw-font-oracle, var(--pw-font-text, "Shapiro Text", Arial, sans-serif));
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  color-scheme: dark;
+  background: var(--pw-role-ground);
   color: var(--pw-role-text, #0A0E2A);
   font-family: var(--pw-font-text, "Shapiro Text", Arial, sans-serif);
   font-size: var(--pw-type-body, 18px);
@@ -35,47 +47,150 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 [tabindex="-1"]:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Labels: Shapiro Wide, spaced caps. Never mono. */
-.label { font-family: var(--pw-font-label, "Shapiro Wide", Arial, sans-serif); font-weight: 400; font-size: var(--pw-type-label, 12px); line-height: 1.4; letter-spacing: var(--pw-type-label-tracking, 0.12em); text-transform: uppercase; color: var(--pw-role-muted, #3B4266); }
 
-/* Labels live in the margin on wide mounts. */
-.row { display: grid; gap: 8px 32px; padding: var(--pw-space-4, 32px) 0; }
-.row + .row { border-top: 1px solid var(--pw-role-rule, #D5D9E8); }
-@container (min-width: 720px) { .row { grid-template-columns: 184px minmax(0, 1fr); } }
 
 .small { font-size: 15px; }
-.muted { color: var(--pw-role-muted, #3B4266); }
+.fine { font-size: 15px; max-width: 36em; margin-top: 12px; }
+.muted { color: var(--pw-role-muted); }
 .measure { max-width: 36em; }
-.stack { display: grid; gap: var(--pw-space-2, 16px); justify-items: start; }
-.stack-tight { display: grid; gap: var(--pw-space-1, 8px); justify-items: start; }
+.block { display: block; }
+.stack { display: grid; gap: 16px; justify-items: start; }
+.stack-tight { display: grid; gap: 8px; justify-items: start; }
+.stage { display: grid; gap: 20px; justify-items: start; padding: 32px 0 48px; }
+.actions { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; }
+.emoji { font-family: var(--emoji), sans-serif; }
 
-/* The invitation bracket: a real button, in the accent, that opens on reach. */
-.bracket { font-family: var(--pw-font-mono, "DM Mono", monospace); font-weight: 500; font-size: 22px; letter-spacing: 0.04em; color: var(--pw-role-accent, #D11E50); background: none; border: 0; padding: 12px 0; min-height: var(--pw-tap-min, 44px); cursor: pointer; text-transform: uppercase; }
-.bracket span { display: inline-block; border-bottom: var(--pw-sheet-bracket-underline, 3px) solid transparent; transition: padding var(--pw-motion-tactile, 150ms) var(--pw-motion-ease, ease), border-color var(--pw-motion-tactile, 150ms) var(--pw-motion-ease, ease); }
-.bracket:hover span, .bracket:focus-visible span { padding: 0 var(--pw-sheet-bracket-open, 6px); border-bottom-color: currentColor; }
+/* The studio's headings, and the Oracle, who alone speaks in the inclined cut. The real
+   font file, never a slant the browser makes (font-synthesis is off). No quote marks. */
+.say { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-weight: 400; font-size: 28px; line-height: 1.2; text-wrap: balance; }
+.oracle { font-family: var(--oracle); font-weight: 400; font-size: clamp(28px, 3.6cqi, 38px); line-height: 1.22; text-wrap: balance; }
+.small-oracle { font-size: clamp(24px, 2.8cqi, 28px); }
 
-/* Buttons: outlined; a tint on hover; the arrow nudges; press settles. Never solid. */
-.btn { display: inline-flex; align-items: center; gap: 12px; min-height: var(--pw-tap-min, 44px); padding: 10px 20px; border: 2px solid var(--pw-role-text, #0A0E2A); border-radius: 0; background: transparent; color: var(--pw-role-text, #0A0E2A); font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-weight: 400; font-size: 16px; line-height: 1.2; cursor: pointer; text-decoration: none; transition: background var(--pw-motion-tactile, 150ms) var(--pw-motion-ease, ease), transform var(--pw-motion-snap, 80ms) var(--pw-motion-ease, ease); }
-.btn:hover { background: color-mix(in srgb, var(--pw-role-text, #0A0E2A) 10%, transparent); }
-.btn:active { transform: translateY(1px); }
-.btn .arrow { display: inline-block; transition: transform var(--pw-motion-tactile, 150ms) var(--pw-motion-ease, ease); }
-.btn:hover .arrow { transform: translateX(var(--pw-sheet-arrow-nudge, 4px)); }
-.btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
-.btn[aria-disabled="true"]:hover { background: transparent; }
-.btn[aria-disabled="true"]:hover .arrow { transform: none; }
-.textlink { display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; min-height: var(--pw-tap-min, 44px); text-align: left; }
+/* The invitation bracket: a real button, in the accent, that opens on reach. The brackets
+   move; the words do not. */
+.bracket { font-family: var(--pw-font-mono, "DM Mono", monospace); font-weight: 500; font-size: 22px; line-height: 1.3; letter-spacing: 0.02em; color: var(--pw-role-accent); background: none; border: 0; padding: 8px 6px 8px 0; min-height: var(--pw-tap-min, 44px); cursor: pointer; text-transform: uppercase; text-align: left; }
+.bracket span { display: inline-block; border-bottom: var(--pw-sheet-bracket-underline, 3px) solid transparent; transition: border-color 150ms var(--ease); }
+.bracket span::before, .bracket span::after { display: inline-block; transition: translate 150ms var(--ease); }
+.bracket span::before { content: "["; } .bracket span::after { content: "]"; }
+.bracket:hover span, .bracket:focus-visible span { border-bottom-color: currentColor; }
+.bracket:hover span::before, .bracket:focus-visible span::before { translate: -6px 0; }
+.bracket:hover span::after, .bracket:focus-visible span::after { translate: 6px 0; }
+.bracket:active { translate: 0 1px; }
+.bracket[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.textlink { display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; min-height: var(--pw-tap-min, 44px); text-align: left; }
+.textlink.inline { display: inline; min-height: 0; padding: 10px 0; margin: -10px 0; color: var(--pw-role-text); }
+a.inline { padding: 10px 0; color: var(--pw-role-text); }
 
-/* The three steps. */
-.steps { list-style: decimal; padding-left: 1.2em; display: grid; gap: 4px; }
+/* Cards. Face up is flat; face down is turned half way round. */
+.card { position: relative; aspect-ratio: 5 / 7; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 320ms var(--ease); }
+.card.up { transform: none; }
+.card-face, .card-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--edge); }
+.card-face { background: var(--card); display: grid; place-items: center; container-type: inline-size; }
+.card-face span { font-size: 62cqw; line-height: 1; }
+.card-back { background: var(--pw-role-ground); transform: rotateY(180deg); padding: 4%; }
+.card-back svg { width: 100%; height: 100%; }
 
-/* The fallback: one plain field for three emoji from the person's own keyboard. */
-.field { display: block; width: 100%; max-width: 28rem; min-height: var(--pw-tap-min, 44px); padding: 10px 12px; border: 2px solid var(--pw-role-text, #0A0E2A); border-radius: 0; background: transparent; color: var(--pw-role-text, #0A0E2A); font-family: var(--pw-font-text, "Shapiro Text", Arial, sans-serif); font-size: 18px; }
-.field.three { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--pw-font-text, Arial), sans-serif; font-size: 28px; letter-spacing: 0.1em; max-width: 14rem; }
-.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.check input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; flex: none; margin-top: 3px; border: 2px solid var(--pw-role-text, #0A0E2A); border-radius: 0; background: transparent; cursor: pointer; }
-.check input:checked { background: var(--pw-role-text, #0A0E2A); box-shadow: inset 0 0 0 3px var(--pw-role-ground, #FFFFFF); }
+/* The door. */
+.door { display: grid; gap: 28px; padding: 24px 0 40px; }
+.door-words > * + * { margin-top: 12px; }
+.headline, ::slotted([slot="headline"]) { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-weight: 400; font-size: clamp(40px, 5.6cqi, 76px) !important; line-height: 1 !important; margin: 0 !important; max-width: none !important; text-wrap: balance; }
+.line { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-size: clamp(24px, 2.6cqi, 28px); line-height: 1.2; max-width: 18em; text-wrap: balance; }
+.how { max-width: 30em; }
+.drop-hint { display: none; }
+@media (hover: hover) and (pointer: fine) { .drop-hint { display: inline; } }
+.full { border-left: 2px solid var(--pw-role-accent); padding-left: 16px; max-width: 38em; }
+.full p + p { margin-top: 12px; }
+.fan { position: relative; order: -1; height: 180px; overflow: hidden; }
+.fan .card { position: absolute; width: 112px; transform: rotate(var(--r)) rotateY(180deg); }
+.fan .card.up { transform: rotate(var(--r)); }
+.fan-0 { left: 0; top: 26%; --r: -13deg; } .fan-1 { left: 18%; top: 6%; --r: -5deg; }
+.fan-2 { left: 40%; top: 30%; --r: 9deg; } .fan-3 { left: 58%; top: 12%; --r: 15deg; }
+@container (min-width: 760px) {
+  .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 40px 0 48px; }
+  .fan { order: 0; height: 520px; overflow: visible; }
+  .fan .card { width: 47%; max-width: 252px; }
+  .fan-1 { left: 15%; } .fan-2 { left: 33%; } .fan-3 { left: 49%; }
+}
+
+/* Three emoji: three empty slots, the shape of cards. */
+.three-form { display: grid; gap: 16px; justify-items: start; padding: 32px 0 48px; }
+.slots { display: flex; gap: 16px; }
+.slot { width: clamp(72px, 24cqi, 170px); aspect-ratio: 5 / 7; background: none; border: 2px dashed var(--pw-role-muted); border-radius: 0; text-align: center; font-size: clamp(44px, 12cqi, 96px); line-height: 1; padding: 0; caret-color: var(--pw-role-accent); }
+.slot.filled { background: var(--card); border: 1px solid var(--edge); }
+.slot:focus-visible { outline: 3px solid var(--pw-role-focus); outline-offset: 4px; }
+
+/* The table. */
+.table { display: grid; gap: 20px; padding: 32px 0 40px; }
+.table .oracle { min-height: 2.5em; }
+.log { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: 16px; line-height: 1.7; color: var(--pw-role-muted); min-height: 1.7em; }
+.log li { padding-left: 20px; text-indent: -20px; }
+.log li::before { content: "> "; color: var(--pw-role-accent); }
+.log.off { visibility: hidden; }
+.table-foot { min-height: var(--pw-tap-min, 44px); }
+.spread { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-self: start; }
+.three .spread { grid-template-columns: repeat(3, minmax(0, 170px)); gap: 12px; }
+.spread .card { animation: deal 320ms var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes deal { from { translate: var(--x) 70vh; rotate: 14deg; } }
+/* Under 900px the log shows its newest line only, so the cards never move down. */
+@container (max-width: 899px) { .log li:not(:last-child) { display: none; } }
+@container (min-width: 640px) { .spread { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; } }
+@container (min-width: 900px) {
+  .table { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); column-gap: 48px; }
+  .table-side { grid-column: 2; grid-row: 1; }
+  .table .oracle { font-size: 32px; min-height: 5em; }
+  .table .spread { grid-column: 1; grid-row: 1; }
+  .table-foot { grid-column: 1; }
+}
+.net { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; z-index: 2; transition: opacity 320ms; }
+.net path { fill: none; stroke-width: 3; stroke-dasharray: 1; animation: pen 1200ms linear backwards; }
+.net .signal { stroke: var(--pw-role-accent); }
+.net .blue { stroke: #7F97E8; stroke-width: 2; }
+.net circle { fill: var(--pw-role-accent); }
+@keyframes pen { from { stroke-dashoffset: 1; } }
+
+/* The last card and the reading. */
+.sit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 32px 0 48px; align-items: start; }
+.sit-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: start; }
+.sit-body > * { max-width: 100%; }
+.pile { position: relative; width: 200px; }
+.pile .second { position: absolute; width: 136px; right: -96px; bottom: 0; transform: rotate(7deg); animation: lay 320ms var(--ease); }
+@keyframes lay { from { translate: 60px 50vh; } }
+.essence { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif), var(--emoji); font-weight: 400; font-size: clamp(36px, 5cqi, 56px); line-height: 1.06; max-width: 13em; overflow-wrap: anywhere; text-wrap: balance; }
+.slip { background: var(--card); width: 100%; max-width: 600px; padding: 4px 22px 0; font-family: var(--pw-font-mono, "DM Mono", monospace), var(--emoji); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.part { padding: 24px 0; border-top: 2px dashed var(--edge); animation: print 320ms var(--ease); }
+.part:first-child { border-top: 0; }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.part h3 { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-weight: 400; font-size: 22px; line-height: 1.2; margin-bottom: 12px; }
+.part p + p { margin-top: 16px; }
+.part.forecast p { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif), var(--emoji); font-size: clamp(24px, 2.8cqi, 28px); line-height: 1.25; text-wrap: balance; }
+.stub { font-size: 13px; line-height: 1.5; color: #D5D9E8; border-top: 1px solid var(--edge); padding: 12px 0 16px; }
+@container (min-width: 760px) {
+  .sit { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 72px; }
+  .pile { position: sticky; top: 96px; width: 100%; padding-bottom: 72px; }
+  .pile .second { width: 66%; right: -28px; }
+  .slip { padding: 8px 36px 0; font-size: 17px; }
+}
+
+/* The end: the card, the two ways to take it, the way back, the labels. */
+.end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 600px; padding-top: 16px; }
+.share-card { width: 100%; max-width: 480px; height: auto; border: 1px solid var(--edge); }
+.share-card.story { max-width: 320px; }
+.sizes { display: flex; gap: 24px; }
+.sizes .textlink { text-decoration: none; }
+.sizes [aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; }
+.said:empty { display: none; }
+.field { display: block; width: 100%; max-width: 28rem; min-height: var(--pw-tap-min, 44px); padding: 10px 12px; border: 2px solid var(--pw-role-text); border-radius: 0; background: transparent; color: var(--pw-role-text); font-size: 18px; }
 /* The whole label is the target, at least 44px tall. */
-.check { min-height: var(--pw-tap-min, 44px); padding: 10px 0; }
+.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-height: var(--pw-tap-min, 44px); padding: 10px 0; }
+.check input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; flex: none; margin-top: 3px; border: 2px solid var(--pw-role-text); border-radius: 0; background: transparent; cursor: pointer; }
+.check input:checked { background: var(--pw-role-text); background-clip: content-box; padding: 3px; }
+.casing { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: var(--pw-record-web-min, 13px); line-height: 1.6; color: var(--pw-role-muted); }
+/* The Record line. Under 480px of mount, one field per row. */
+.record { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: var(--pw-record-web-min, 13px); letter-spacing: 0.04em; color: var(--pw-role-muted); padding-top: 16px; border-top: 1px solid var(--pw-role-rule); }
+@container (max-width: 479px) { .record .sep { display: none; } .record .field-part { display: block; } }
+
+/* The band: the Brand Kit's own file, at the foot of every view. */
+.band { width: 100%; height: clamp(104px, 14cqi, 160px); object-fit: cover; object-position: left center; }
 
 /* Crop. The shade is four plain fields around the box: no shadows. */
 .crop-frame { position: relative; display: inline-block; line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--pw-color-ink, #0A0E2A); }
@@ -90,39 +205,8 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 .crop-handle.ne { right: -22px; top: -22px; cursor: nesw-resize; }
 .crop-handle.sw { left: -22px; bottom: -22px; cursor: nesw-resize; }
 .crop-handle.se { right: -22px; bottom: -22px; cursor: nwse-resize; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
-
-/* Machine words: DM Mono, marked as the machine's own. */
-.machine { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: 17px; line-height: 1.65; max-width: 62ch; overflow-wrap: anywhere; }
-.machine p + p { margin-top: 1em; }
-.casing { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: var(--pw-record-web-min, 13px); letter-spacing: 0.04em; color: var(--pw-role-muted, #3B4266); }
-
-.emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-.ruling { font-size: clamp(144px, 28cqi, 280px); line-height: 1; }
-.essence { font-family: var(--pw-font-display, "Shapiro", Arial, sans-serif); font-weight: 400; font-size: clamp(28px, 4.4cqi, 40px); line-height: 1.12; max-width: 20ch; overflow-wrap: anywhere; }
-.essence.large { max-width: 22ch; }
-.grid-emoji { font-size: 32px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 4px 12px; }
-
-/* The reading's own masthead strip: a rule, then who, what, when. */
-.masthead { border-top: var(--pw-rule-thin, 2px) solid var(--pw-role-text, #0A0E2A); padding-top: 16px; margin-top: 32px; display: grid; grid-template-columns: 1fr; gap: 4px; }
-.masthead .label:first-child { color: var(--pw-role-text, #0A0E2A); }
-@container (min-width: 600px) { .masthead { grid-template-columns: repeat(3, 1fr); gap: 16px; } .masthead .label:last-child { text-align: right; } }
-
-/* The band: a field on an ink plate. Text stays off it. Always Lab night. */
-.band { background: var(--pw-color-ink, #0A0E2A); width: 100%; height: auto; }
-.band .trace { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: plot var(--pw-motion-plot, 1200ms) var(--pw-motion-pen, linear) forwards; }
-@keyframes plot { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .band .trace { animation: none; stroke-dashoffset: 0; } * { transition: none !important; } }
-
-.log { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: 16px; line-height: 1.9; }
-.log li::before { content: "> "; color: var(--pw-role-accent, #D11E50); }
-
-.card-preview { width: 100%; max-width: 540px; height: auto; border: 1px solid var(--pw-role-rule, #D5D9E8); }
-
-/* The Record line. Under 480px of mount, one field per row. */
-.record { font-family: var(--pw-font-mono, "DM Mono", monospace); font-size: var(--pw-record-web, 15px); letter-spacing: 0.04em; color: var(--pw-role-muted, #3B4266); padding: 16px 0; border-top: 1px solid var(--pw-role-rule, #D5D9E8); }
-@container (max-width: 479px) { .record .sep { display: none; } .record .field-part { display: block; } }
-
 /* Drop a screenshot onto the mount. */
-.emoujia.dropping { outline: 2px dashed var(--pw-role-accent, #D11E50); outline-offset: 8px; }
-.block { display: block; }
+.emoujia.dropping { outline: 2px dashed var(--pw-role-accent); outline-offset: -2px; }
+
+/* Reduced motion: no dealing, turning or drawing. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

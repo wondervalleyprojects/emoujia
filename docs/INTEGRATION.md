@@ -2,7 +2,7 @@
 
 The contract between the Emoujia Netlify project and the studio site. The site's developer builds from this file alone. If this file and the code disagree, the code is wrong; fix one of them in the same change.
 
-Status: 0.3.0, 20 Nov 2026. Built and checked locally against a stub host page. Not live.
+Status: 0.4.0, 22 Dec 2026. Built and checked locally against a stub host page. Not live.
 
 ## How it fits
 
@@ -21,8 +21,8 @@ visitor ── wondervalleyprojects.com/lab/emoujia/            (site's own page
 
 | Address | What | Cache |
 | --- | --- | --- |
-| `/embed/emoujia.js` | The whole experience, one classic script (IIFE, no modules, no other files). About 230 KB, 73 KB gzipped. | `public, max-age=300` |
-| `/embed/emoujia.css` | Its stylesheet, loaded inside the mount's shadow root. About 11 KB, 3 KB gzipped. | `public, max-age=300` |
+| `/embed/emoujia.js` | The whole experience, one classic script (IIFE, no modules, no other files). About 256 KB, 81 KB gzipped. | `public, max-age=300` |
+| `/embed/emoujia.css` | Its stylesheet, loaded inside the mount's shadow root. About 16 KB, 5 KB gzipped. | `public, max-age=300` |
 | `POST /api/analyze` | The screenshot reading. | none |
 | `POST /api/read-three` | The fallback reading, three typed emoji. | none |
 | `POST /api/send-reading` | Emails a reading this server made. | none |
@@ -94,7 +94,10 @@ In `netlify.toml` form:
      data-api="/lab/emoujia/api"
      data-css="/lab/emoujia/embed.css"
      data-build-href="/lab/..."
-     data-build-label="Build with the Lab"></div>
+     data-build-label="Build with the Lab">
+  <h1 slot="headline">What do your emojis say about you?</h1>
+  <!-- anything else here shows only with scripts off, or if the embed does not load -->
+</div>
 <script src="/lab/emoujia/embed.js" defer></script>
 ```
 
@@ -112,10 +115,12 @@ Without `data-api` or `data-css` the embed draws nothing and logs one error to t
 
 The embed has **no header, footer, masthead, light switch or page title of its own**. The page supplies:
 
-- **The heading and the page's own words.** With scripts off, the mount stays empty and these stand alone. The embed adds no noscript block.
-- **Public Wonder tokens**, by the site's names, on `:root` or any ancestor of the mount. The embed reads: `--pw-role-ground`, `--pw-role-text`, `--pw-role-muted`, `--pw-role-accent`, `--pw-role-rule`, `--pw-role-focus`, `--pw-font-display`, `--pw-font-label`, `--pw-font-text`, `--pw-font-mono`, `--pw-type-body`, `--pw-type-body-lh`, `--pw-type-label`, `--pw-type-label-tracking`, `--pw-tap-min`, `--pw-space-1`, `--pw-space-2`, `--pw-space-4`, `--pw-rule-thin`, `--pw-motion-snap`, `--pw-motion-tactile`, `--pw-motion-plot`, `--pw-motion-pen`, `--pw-motion-ease`, `--pw-sheet-arrow-nudge`, `--pw-sheet-bracket-open`, `--pw-sheet-bracket-underline`, `--pw-record-web`, `--pw-record-web-min`, `--pw-color-ink`, `--pw-color-white`, `--pw-color-signal`. Every one has a fallback, so a missing token degrades rather than breaks.
-- **The light.** The embed follows whatever the tokens say. Day and night switch with the site's own `data-theme` and `data-light`, nothing else.
-- **The fonts**, as `@font-face` on the page: "Shapiro", "Shapiro Wide", "Shapiro Text" (weight 400) and "DM Mono" (400 and 500). Fonts declared on the page are used inside the shadow root, and by the share card's canvas.
+- **The heading**, as a child of the mount with `slot="headline"`. The embed draws it in its door, at its own size, and it leaves when a reading starts. With scripts off it stands where it is. A host that gives none gets the same words as an `<h2>`. Do not repeat the headline or the button elsewhere on the page.
+- **The scripts-off page**: any other children of the mount. The browser stops drawing them once the embed attaches. The embed adds no noscript block.
+- **Room at the sides**: at least 16px either side of the mount. The embed paints its own Ink ground into it.
+- **Public Wonder tokens**, by the site's names, on `:root` or any ancestor of the mount. The embed reads: `--pw-font-display`, `--pw-font-label`, `--pw-font-text`, `--pw-font-mono`, `--pw-font-oracle` (the Oracle's lines; falls back to `--pw-font-text`), `--pw-type-body`, `--pw-type-body-lh`, `--pw-tap-min`, `--pw-motion-ease`, `--pw-sheet-bracket-underline`, `--pw-record-web-min`, `--pw-color-ink`, `--pw-color-white`, `--pw-color-signal`. The color roles are its own. Every one has a fallback, so a missing token degrades rather than breaks.
+- **The light: none.** The embed is always Lab night. A host with a day look puts the mount in a night section.
+- **The fonts**, as `@font-face` on the page: "Shapiro", "Shapiro Wide", "Shapiro Text", and whatever family `--pw-font-oracle` names (weight 400) and "DM Mono" (400 and 500). Fonts declared on the page are used inside the shadow root, and by the share card's canvas.
 
 ### 4. The site's own build check
 
@@ -129,7 +134,7 @@ Step 7 fails a page with a `<form>`. The embed's email form is drawn by the scri
 - **Nothing leaks out.** No selector in `emoujia.css` can match anything outside the mount.
 - **The host's styles do not reach in.** Selectors from the page do not cross a shadow boundary. Inherited properties do (font, color, letter-spacing, text-transform), and a host rule on the mount element itself beats the embed's `:host` rule, so the reset is on the embed's own root: `.emoujia { all: initial }`. `all` does not reset custom properties, so tokens still arrive.
 - **Checked** on the stub host page (`/stub/lab/emoujia/` on deploy previews) with hostile host rules (`div { font-family: "Comic Sans MS" !important; color: lime; letter-spacing: .2em }`, `button { background: hotpink }`, yellow backgrounds on the embed's own class names): none showed inside; the mount element itself took Comic Sans, as expected, and nothing inherited it.
-- **Policy.** The embed uses no inline script, no inline `<style>`, no `style=""` attributes in markup, no `eval`, and loads nothing from another host. The few positions it sets at run time (the crop box) go through the style object, which a policy does not block. The screenshot is shown as a `data:` image, never `blob:`. The stub page runs it under `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'` with **zero violations**. The site's own policy is looser than that, so it passes there too.
+- **Policy.** The embed uses no inline script, no inline `<style>`, no `style=""` attributes in markup, no `eval`, and loads nothing from another host. The few positions it sets at run time (the crop box, the cards) go through the style object, which a policy does not block. The screenshot is shown as a `data:` image, never `blob:`. The stub page runs it under `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'` with **zero violations**. The site's own policy is looser than that, so it passes there too.
 
 ## The routes
 

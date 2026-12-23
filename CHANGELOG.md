@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0, 22 Dec 2026: the sitting (on a branch; not live)
+
+How Emoujia feels, not what it does. The routes, limits, signing, email, subscribe box, error messages, the prompts and the machine's words are unchanged.
+
+- **A sitting, in steps.** The door, the wait, the turn, the last card, the reading one part at a time, the share card. The Oracle speaks around the reading in fixed, approved lines (`src/lib/oracleLines.ts`); the machine's own words stay on the slip.
+- **The wait.** 24 cards dealt face down, eight steps of about three seconds, each played once (`src/components/Table.tsx`, `src/lib/acts.ts`). Nothing loops.
+- **The second card.** The Shadow's card is laid over the ruling sign. The plan was to do so only when the Shadow names exactly one emoji, but it named three or more in all 44 saved readings. It is now the grid emoji the Shadow names most often; on a tie, the one furthest down the grid. Never a flag or a symbol of faith (`src/lib/shadowCard.ts`).
+- **One headline, one button.** The host page gives the heading inside the mount with `slot="headline"`; the door draws it. See INTEGRATION.md.
+- **Always Lab night**, whatever light the host is in. emoujia.com loses its Auto, Day and Night links.
+- **The share card** is new: a post (1080 by 1350) and a story (1080 by 1920). "The studio keeps no readings" is off it, and off emoujia.com's page: an emailed reading stays in Gmail for up to a day. [SHARE MY CARD] opens the phone's share menu, or downloads the picture. The email carries the post.
+- **The band** is the Brand Kit's own file, in place of the trace the code drew.
+- **The Oracle's face**, Shapiro 36 Inclined Text, as `--pw-font-oracle`. Fetched at build like the others, never committed.
+- "The words below are the machine's own" is now "The words on the slip are the machine's own", since that line comes last.
+
 ## 0.3.0, 20 Nov 2026: ready to live inside the studio site (deploy preview; not live)
 
 - **The embed.** The whole experience is one script and one stylesheet at fixed addresses (`/embed/emoujia.js`, `/embed/emoujia.css`, five-minute cache), mounted into one element the host gives, inside a shadow root. No header, footer, masthead, light switch or title of its own. It reads where its API lives from the element. It takes the host's Public Wonder tokens, type and light. emoujia.com is now a host page for the same embed. Contract: `docs/INTEGRATION.md`.

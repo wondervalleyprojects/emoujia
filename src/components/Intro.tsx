@@ -1,90 +1,59 @@
 import React, { useRef, useState } from 'react';
-import ThreeForm from './ThreeForm';
+import Bracket from './Bracket';
+import Card from './Card';
 
-// The first view inside the mount: the invitation to bring a screenshot, the
-// three steps, and beneath them one small line for people who cannot. The
-// host page supplies the heading, the question and the page's own words.
+// The door. One headline, one button. The headline belongs to the host page: it is the
+// element the host puts inside the mount with slot="headline", drawn here in its place,
+// so it stands on its own when scripts are off. A host that gives none gets the same words.
 
 interface Props {
   onFile: (file: File) => void;
-  onThree: (emojis: string[]) => void;
+  onThree: () => void;
   notice: string | null;
-  threeNotice: string | null;
   fallback: boolean;
-  startWithThree: boolean;
   bracketRef: React.RefObject<HTMLButtonElement | null>;
 }
 
-export default function Intro({ onFile, onThree, notice, threeNotice, fallback, startWithThree, bracketRef }: Props) {
+const FAN = [['🫠', false], ['😭', true], ['🙃', false], ['🌵', true]] as const;
+
+export default function Intro({ onFile, onThree, notice, fallback, bracketRef }: Props) {
   const input = useRef<HTMLInputElement>(null);
-  const [three, setThree] = useState(startWithThree);
+  const [full, setFull] = useState(false);
   return (
-    <>
-      <section className="row" aria-labelledby="emoujia-invite">
-        <h2 className="label" id="emoujia-invite">Your part</h2>
-        <div className="stack-tight">
+      <section className="door">
+        <div className="door-words">
+          <slot name="headline"><h2 className="headline">What do your emojis say about you?</h2></slot>
+          <p className="line">Share a screenshot of your most-used emoji. Let the Oracle read them.</p>
           <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
-          <button type="button" ref={bracketRef} className="bracket" aria-label="Your part: read my emoji. Choose a screenshot of your emoji keyboard."
-            onClick={() => input.current?.click()}>
-            <span>[Read my emoji]</span>
-          </button>
-          <p className="small muted">Or drop the screenshot&nbsp;here.</p>
+          <Bracket ref={bracketRef} hint="Choose a screenshot of your emoji keyboard." onClick={() => input.current?.click()}>Read my emoji</Bracket>
           {notice && <p className="small" role="alert">{notice}</p>}
-          {/* PROPOSED, 21 Nov 2026, from the model Japhy chose: Claude Sonnet only.
-              Last two sentences PROPOSED, 21 Nov 2026, from Japhy's decision that reading
-              emails in Sent Mail are cleared daily (scripts/gmail-clear-sent.gs).
-              The studio site copies this notice word for word; change both together.
-              Facts and sources: docs/PRIVACY.md. */}
-          <p className="small muted measure" id="privacy">
-            The part of the screenshot you send is read by Anthropic's Claude. Anthropic does not train its models on it.
-            It keeps it for up to 30 days, may look at it in that time for safety, and keeps it longer only if its checks
-            flag it: <a className="textlink" href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" rel="noopener noreferrer">Anthropic's retention page</a>.
-            The studio does not store the screenshot. If you ask for the reading by email, a copy of that email, with your
-            address, stays in the studio's Gmail for up to a day, then is&nbsp;deleted.
+          <p className="how">On your iPhone, open the emoji keyboard, screenshot Frequently Used and bring it here.<span className="drop-hint"> Or drop the screenshot&nbsp;here.</span></p>
+          {fallback && <button type="button" className="textlink" onClick={onThree}>Not on an iPhone? Give the Oracle three.</button>}
+          <p className="fine muted">
+            The Oracle is a machine: Anthropic's Claude. Anthropic keeps what you send for up to 30 days, longer only if its
+            safety checks flag it, and doesn't train on it. The studio doesn't store your screenshot.{' '}
+            <button type="button" className="textlink inline" aria-expanded={full} aria-controls="privacy" onClick={() => setFull(!full)}>The full notice</button>
           </p>
-        </div>
-      </section>
-
-      <section className="row" aria-labelledby="emoujia-how">
-        <h2 className="label" id="emoujia-how">How</h2>
-        {/* iPhone only: no Android keyboard has been tested (Japhy, 21 Nov 2026).
-            Everyone else is sent to the three-emoji reading. The last line is PROPOSED. */}
-        <ol className="small steps">
-          <li>Open your emoji keyboard on your iPhone.</li>
-          <li>Screenshot the Frequently Used section, all of it.</li>
-          <li>Bring it here. You can crop it before it is sent. The reading takes about half a&nbsp;minute.</li>
-        </ol>
-        {fallback && <p className="small muted">Not on an iPhone? Enter the three emoji you use most, just&nbsp;below.</p>}
-      </section>
-
-      {fallback && (
-        <section className="row" aria-labelledby="emoujia-three-label">
-          <h2 className="label" id="emoujia-three-label">No screenshot</h2>
-          <div className="stack-tight">
-            {/* PROPOSED */}
-            {!three && <button type="button" className="textlink small" aria-expanded="false" onClick={() => setThree(true)}>No screenshot? Enter the three you use&nbsp;most.</button>}
-            {three && <ThreeForm onRead={onThree} notice={threeNotice} />}
-            {three && (
-              <p className="small muted measure">
-                {/* PROPOSED, 21 Nov 2026. */}
-                Only the three emoji are sent. They are read by Anthropic's Claude, on the same terms as
-                a&nbsp;screenshot.
-              </p>
-            )}
+          {/* The notice, word for word as approved for 0.3.0. The studio site copies the first
+              paragraph for readers without scripts and its build compares the two; change both
+              together. Facts and sources: docs/PRIVACY.md. */}
+          <div className="full small muted" id="privacy" hidden={!full}>
+            <p>
+              The part of the screenshot you send is read by Anthropic's Claude. Anthropic does not train its models on it.
+              It keeps it for up to 30 days, may look at it in that time for safety, and keeps it longer only if its checks
+              flag it: <a className="inline" href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" rel="noopener noreferrer">Anthropic's retention page</a>.
+              The studio does not store the screenshot. If you ask for the reading by email, a copy of that email, with your
+              address, stays in the studio's Gmail for up to a day, then is&nbsp;deleted.
+            </p>
+            <p>
+              Your reading stays in this tab. If you ask, we email it to you, and a copy of that email, with your address and the card,
+              stays in the studio's Gmail for up to a day, then is deleted. Your address is kept longer only if you check the box under
+              the email field, and you can ask us to remove it any&nbsp;time.
+            </p>
           </div>
-        </section>
-      )}
-
-      <section className="row" aria-labelledby="emoujia-keep">
-        <h2 className="label" id="emoujia-keep">What we keep</h2>
-        {/* PROPOSED, 21 Nov 2026: Sent Mail copies are cleared daily (scripts/gmail-clear-sent.gs). */}
-        <p className="small measure">
-          Your reading stays in this tab. If you ask, we email it to you, and a copy of that email, with your address and the card,
-          stays in the studio's Gmail for up to a day, then is deleted. Your address is kept longer only if you check the box under
-          the email field, and you can ask us to remove it any&nbsp;time.
-        </p>
+        </div>
+        <div className="fan" aria-hidden="true">{FAN.map(([e, up], i) => <Card key={e} emoji={e} up={up} className={`fan-${i}`} />)}</div>
       </section>
-    </>
   );
 }

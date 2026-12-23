@@ -94,7 +94,7 @@ Netlify counts requests per visitor address at its edge and refuses more than te
 
 ## On your device
 
-On emoujia.com, if you choose Day or Night in the footer, that choice is saved in your browser's local storage so the page remembers it. It never leaves your device. Auto stores nothing. Inside the studio site the embed stores nothing; the site's own light switch is the site's.
+Emoujia stores nothing in your browser. (Before 0.4.0, emoujia.com saved a Day or Night choice there; the page now deletes it.) Inside the studio site, the site's own light switch is the site's.
 
 ## Not collected
 

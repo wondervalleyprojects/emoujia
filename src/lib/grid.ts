@@ -4,12 +4,6 @@ export function splitEmoji(list: string[]): string[] {
   return list.flatMap((e) => [...seg.segment(e)].map((s) => s.segment)).filter((e) => e.trim());
 }
 
-// The Emoujia pattern: slots joined in triads. Each slot sits on one of four
-// steps, chosen from its emoji, so every grid draws its own trace.
-export function traceSteps(emojis: string[]): number[] {
-  return emojis.map((e) => [...e].reduce((a, ch) => a + (ch.codePointAt(0) || 0), 0) * 7 % 4);
-}
-
 export function formatDate(d = new Date()): string {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/\./g, '');
 }

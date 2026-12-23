@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Bracket from './Bracket';
 
 interface Props { onSend: (email: string, optIn: boolean) => Promise<{ subscribed?: boolean }> }
 
 export default function EmailForm({ onSend }: Props) {
   const [email, setEmail] = useState('');
+  // The form opens from a button, so focus moves into it.
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => { field.current?.focus(); }, []);
   const [optIn, setOptIn] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +65,7 @@ export default function EmailForm({ onSend }: Props) {
   return (
     <form onSubmit={submit} className="stack">
       <label htmlFor="emoujia-email" className="small">Your email address</label>
-      <input id="emoujia-email" className="field" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input id="emoujia-email" ref={field} className="field" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <label className="check small">
         <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} />
         {/* PROPOSED label (Japhy, 20 Nov 2026), to approve or replace. It must say exactly what happens to the address.
@@ -72,9 +76,7 @@ export default function EmailForm({ onSend }: Props) {
         </span>
       </label>
       <div>
-        <button type="submit" className="btn" aria-disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending' : 'Email me my reading'} <span className="arrow" aria-hidden="true">→</span>
-        </button>
+        <Bracket type="submit" aria-disabled={status === 'sending' || undefined}>{status === 'sending' ? 'Sending' : 'Email me my reading'}</Bracket>
       </div>
       {status === 'error' && <p className="small" role="alert">{error}</p>}
     </form>
