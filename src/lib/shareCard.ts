@@ -94,10 +94,11 @@ export async function renderShareCard(emojis: string[], essence: string, fonts: 
   const card = (e: string, x: number, cy: number, w: number, h: number, s: number) => {
     ctx.fillStyle = BLUE; ctx.fillRect(x, cy, w, h);
     ctx.strokeStyle = EDGE; ctx.lineWidth = 2; ctx.strokeRect(x + 1, cy + 1, w - 2, h - 2);
-    ctx.font = `${s}px ${EMOJI}`; ctx.textAlign = 'center'; ctx.fillStyle = WHITE;
+    // Centred by its measured width, never by textAlign: Safari's "center" pushes a joined
+    // emoji (a phoenix, a burning heart, a rainbow flag) to the right, half off its card.
+    ctx.font = `${s}px ${EMOJI}`; ctx.fillStyle = WHITE;
     const m = ctx.measureText(e);
-    ctx.fillText(e, x + w / 2, cy + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-    ctx.textAlign = 'left';
+    ctx.fillText(e, x + (w - m.width) / 2, cy + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
   if (few) emojis.forEach((e, i) => card(e, L + i * (301 + gap), top, 301, cardsH, 210));
   else {
