@@ -4,7 +4,7 @@ What do your emojis say about you?
 
 Emoujia reads the Frequently Used section of your emoji keyboard the way a palmist reads a hand. Upload a screenshot. Get a reading. Atmospheric, psychologically acute, slightly unnerving.
 
-A Wonder Valley Projects Lab, live at [emoujia.com](https://emoujia.com). Read by a machine. The studio keeps no readings.
+A Wonder Valley Projects Lab, live at [emoujia.com](https://emoujia.com). Read by a machine. The studio keeps no readings on its site. If you ask for yours by email, a copy stays in the studio's Gmail for up to a day.
 
 ## The idea
 

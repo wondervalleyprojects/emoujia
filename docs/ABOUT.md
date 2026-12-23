@@ -14,7 +14,7 @@ That is the whole experiment: your data, working for you, for the fun of it, on 
 
 - A Wonder Valley Projects Lab, part of the studio's Lab face (experiments, instruments, readings).
 - Live at [emoujia.com](https://emoujia.com). Register ID EMJ-001.
-- Read by a machine. The studio keeps no readings. Every reading is live machine output that no person reviews, and it is labeled that way on the page and on the share card.
+- Read by a machine. The studio keeps no readings on its site. If you ask for yours by email, a copy stays in the studio's Gmail for up to a day. Every reading is live machine output that no person reviews, and it is labeled that way on the page and on the share card.
 
 ## The terms you can see
 
